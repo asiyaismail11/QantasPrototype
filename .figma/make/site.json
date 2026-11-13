@@ -1,0 +1,10 @@
+{
+  "description": "Book Qantas flights with real-time form validation, session expiry warnings and an improved multi-city itinerary planner for a smoother booking experience.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
