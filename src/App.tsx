@@ -594,10 +594,13 @@ export default function App() {
   const [searched, setSearched] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(9 * 60 + 42);
   const [showSession, setShowSession] = useState(false);
+  const [sessionEnded, setSessionEnded] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showResults, setShowResults] = useState(false);
 
   useEffect(() => {
+    if (sessionEnded) return;
+
     const timer = window.setInterval(() => {
       setSecondsLeft((value) => {
         const next = Math.max(0, value - 1);
@@ -606,7 +609,7 @@ export default function App() {
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [sessionEnded]);
 
   const errors = useMemo(() => legs.map((leg, index) => validateLeg(leg, index, legs)), [legs]);
   const hasReturnDateError = tripType === "return" && (!returnDate || returnDate < legs[0].date);
@@ -676,7 +679,13 @@ export default function App() {
             className="ml-auto flex items-center gap-2 rounded px-2 py-1 font-semibold hover:bg-white/10"
           >
             <Icon name="clock" className="h-4 w-4" />
-            Session reserved for <span className="tabular-nums">{time}</span>
+            {sessionEnded ? (
+              "Session ended"
+            ) : (
+              <>
+                Session reserved for <span className="tabular-nums">{time}</span>
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -1020,31 +1029,63 @@ export default function App() {
             <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#f7e8e8] text-[#b51118]">
               <Icon name="clock" className="h-6 w-6" />
             </div>
-            <h2 id="session-title" className="text-2xl font-semibold">
-              Still planning your trip?
-            </h2>
-            <p className="mt-3 leading-6 text-[#5c5c5c]">
-              For your security, this session will end in{" "}
-              <strong className="text-[#242424]">{time}</strong>. Extend your session to keep your
-              itinerary and entered details.
-            </p>
-            <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <button
-                onClick={() => setShowSession(false)}
-                className="h-12 px-5 text-sm font-bold text-[#4a4a4a]"
-              >
-                End session
-              </button>
-              <button
-                onClick={() => {
-                  setSecondsLeft(15 * 60);
-                  setShowSession(false);
-                }}
-                className="h-12 bg-[#d71920] px-6 text-sm font-bold text-white hover:bg-[#b51218]"
-              >
-                Extend session
-              </button>
-            </div>
+            {sessionEnded ? (
+              <>
+                <h2 id="session-title" className="text-2xl font-semibold">
+                  Your session has ended
+                </h2>
+                <p className="mt-3 leading-6 text-[#5c5c5c]">
+                  Your booking session is no longer active. Start a new session when you’re ready
+                  to continue.
+                </p>
+                <div className="mt-7 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSecondsLeft(15 * 60);
+                      setSessionEnded(false);
+                      setShowSession(false);
+                    }}
+                    className="h-12 bg-[#d71920] px-6 text-sm font-bold text-white hover:bg-[#b51218]"
+                  >
+                    Start a new session
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 id="session-title" className="text-2xl font-semibold">
+                  Still planning your trip?
+                </h2>
+                <p className="mt-3 leading-6 text-[#5c5c5c]">
+                  For your security, this session will end in{" "}
+                  <strong className="text-[#242424]">{time}</strong>. Extend your session to keep
+                  your itinerary and entered details.
+                </p>
+                <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSecondsLeft(0);
+                      setSessionEnded(true);
+                    }}
+                    className="h-12 px-5 text-sm font-bold text-[#4a4a4a]"
+                  >
+                    End session
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSecondsLeft(15 * 60);
+                      setShowSession(false);
+                    }}
+                    className="h-12 bg-[#d71920] px-6 text-sm font-bold text-white hover:bg-[#b51218]"
+                  >
+                    Extend session
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
